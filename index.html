@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14284b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>سجل العبادات والأعمال الصالحة — عام ٢٠٢٧</title>
+<style>
+:root{--navy:#14284b;--teal:#0f766e;--cream:#f8f4ea;--gold:#b8912f;--green:#2e7d4f;--amber:#d68a0c;--grey:#d9d9d6;--ink:#1d2433;--mute:#5d6577}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI","Geeza Pro","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:var(--navy);color:#fff;text-align:center;padding:18px 12px 12px;border-bottom:4px solid var(--gold)}
+h1{margin:0;font-size:1.45rem}header p{margin:0;color:#e8d39a}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff;border-bottom:1px solid #e5dfcf}
+nav button{white-space:nowrap}
+button,.btn{font:inherit;border:1px solid #cfc8b4;background:#fff;color:var(--navy);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.danger{color:#a12a2a;border-color:#dcb4b4}
+main{max-width:1050px;margin:0 auto;padding:14px 14px 70px}
+h2{color:var(--navy);font-size:1.2rem;margin:18px 0 8px}h3{font-size:1rem;margin:0 0 8px;color:var(--navy)}
+.card{background:#fff;border:1px solid #e5dfcf;border-radius:14px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid #e5dfcf;border-top:4px solid var(--teal);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:1.45rem;color:var(--navy)}.kpi span{font-size:.85rem;color:var(--mute)}
+.bar{height:10px;background:#e8e6e0;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}.bar i.good{background:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mcards button{text-align:right;display:block;width:100%}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal>div{text-align:center;font-size:.72rem;color:var(--mute);overflow:hidden}
+.day{padding:4px 0;min-height:62px;border-radius:10px;line-height:1.3;background:var(--grey);border:2px solid transparent;color:var(--ink)}
+.day b{display:block;font-size:1.05rem}.day small{display:block;font-size:.68rem}
+.day.full{background:var(--green);color:#fff}.day.part{background:#f4b942}
+.day.fri{border:3px solid var(--gold)}.day.sel{outline:3px solid var(--navy);outline-offset:1px}.day.today b{text-decoration:underline}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;margin-top:10px}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:5px}
+.score{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.score strong{font-size:1.25rem}.score .bar{margin-top:6px;background:#ffffff33}.score .bar i{background:#e8c25a}.score .bar i.good{background:#63c98c}
+.score small{display:block;color:#dfe6f3}
+.q p{margin:0 0 10px;font-weight:600}.q .num{color:var(--gold);font-size:.9rem;font-weight:700}
+.q.un{border-right:5px solid var(--grey)}.q.done{border-right:5px solid var(--teal)}.q.no{border-right:5px solid #8b93a5}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.opt{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:right;min-height:52px}
+.opt small{background:#f1ede0;color:var(--navy);border-radius:20px;padding:0 9px;white-space:nowrap}
+.opt.on{box-shadow:0 0 0 3px #e8c25a}.opt.on.zero{background:#5d6577;border-color:#5d6577}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{white-space:normal}th,td{border-bottom:1px solid #e5dfcf;padding:6px 4px;text-align:center}th{color:var(--navy)}
+.scroll{overflow-x:auto}
+.charts{display:grid;gap:12px}.charts .card{margin:0;min-width:0}
+svg{display:block;width:100%;height:auto;direction:ltr}svg text{font-size:11px;fill:var(--mute)}
+#toast{position:fixed;bottom:14px;left:14px;background:var(--green);color:#fff;border-radius:10px;padding:8px 16px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}#toast.err{background:#a12a2a}
+#warn{display:none;background:#a12a2a;color:#fff;padding:10px;text-align:center}
+.note{font-size:.86rem;color:var(--mute)}
+.printonly{display:none}
+.bonus{margin-top:12px;padding:10px;border:2px dashed var(--gold);border-radius:12px;background:#fdf6e0}
+.bonus>span{display:block;font-size:.85rem;font-weight:700;color:#7a5c0e;margin-bottom:6px}
+.bonus label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.bonus input{width:24px;height:24px;flex:none;accent-color:var(--gold)}
+.bonus label small{margin-right:auto;background:#efdca3;color:var(--navy);border-radius:20px;padding:0 9px;white-space:nowrap}
+.bonus:has(input:checked){border-style:solid;background:#f8e9b8}
+.xp{margin-top:8px;background:#f8e9b8;color:var(--navy);border:2px solid var(--gold);border-radius:10px;padding:4px 10px;font-weight:700}
+.kpi.b{border-top-color:var(--gold);background:#fdf8e8}
+.bar i.gold{background:var(--gold)}
+.banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--navy);color:#fff;border-top:4px solid var(--gold);padding:12px;text-align:center}
+.banner button{margin:4px}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav,.noprint,#toast,#warn,.banner{display:none!important}
+ body{background:#fff}header{padding:6px}main{max-width:none;padding:0}
+ .printonly{display:block}.card,.kpi,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><h1>سجل العبادات والأعمال الصالحة</h1><p>عام ٢٠٢٧</p></header>
+<div id="warn" role="alert"></div>
+<nav id="nav" aria-label="التنقل"></nav>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json,text/plain,application/octet-stream" hidden>
+<div class="banner" id="update" role="alert">يتوفر تحديث جديد للتطبيق. سجلاتك لن تتأثر.<br><button data-act="update">تثبيت التحديث</button><button data-act="later">لاحقًا</button></div>
+<script>
+"use strict";
+const YEAR=2027, KEY="ibadat2027.v2", OLD_KEY="ibadat2027.v1";
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر"];
+
+const YN=[["y","نعم",2],["n","لا",0]];
+const YCN=[["y","نعم",2],["p","لا وعوضتها",1],["n","لا",0]];
+const QUESTIONS=[
+["هل حافظت اليوم على جميع الصلوات الخمس في وقتها؟",[["y","نعم كلها",2],["p","ضاعت واحدة لسبب قهري",1],["n","لا",0]]],
+["هل صليت السنن الرواتب (ركعتان قبل الفجر، ركعتان قبل الظهر، ركعتان بعد الظهر، ركعتان بعد المغرب، ركعتان بعد العشاء) اليوم؟",[["y","نعم كلها",2],["p","نعم متأخرة",1],["n","لا",0]]],
+["هل صليت صلاة الضحى / الشروق اليوم؟",YN],
+["هل صليت ركعتين قيام ليل على الأقل وركعة وتر الليلة؟",[["y","نعم",2],["p","وتر فقط",1],["n","لا",0]]],
+["كم صلاة فائتة صليتها اليوم؟",[["y","خمس صلوات أو أكثر",3],["p","ثلاث صلوات على الأقل (من ٣ إلى ٤ صلوات)",1],["n","أقل من ثلاثة",0]]],
+["هل حافظت على قراءة ٣ على الأقل من أذكار الصباح اليوم؟",YN],
+["هل حافظت على قراءة ٣ على الأقل من أذكار المساء اليوم؟",YN],
+["هل حافظت على قراءة ٣ على الأقل من أذكار النوم اليوم؟",YN],
+["هل حافظت على قراءة ٣ على الأقل من أذكار الاستيقاظ اليوم؟",YN],
+["هل صليت على النبي صلى الله عليه وسلم ١٠٠ مرة اليوم؟",YCN],
+["هل قمت بالاستغفار ١٠٠ مرة اليوم؟",YCN],
+["هل قلت ذكر الباقيات الصالحات \"سبحان الله ١٠٠ مرة، الحمد لله ١٠٠ مرة، لا إله إلا الله ١٠٠ مرة، الله أكبر ١٠٠ مرة\" اليوم؟",YCN],
+["هل قرأت الورد اليومي من القرآن اليوم صفحة على الأقل؟",YCN],
+["هل قمت بورد دعاء اليوم؟",YCN],
+["هل صمت خلال هذا الأسبوع يوم واحد الاثنين / الخميس؟",[["y","كلاهما",4],["p","أحدهما",2],["n","لا لم أصم",0]]],
+["هل تصدقت بصدقة أسبوعية (ولو بجنيه واحد)؟",[["y","نعم",3],["n","لا",0]]],
+["هل جلست جلسة شروق بعد الفجر ولو مرة هذا الأسبوع؟",[["y","نعم",3],["n","لا",0]]],
+["كم ساعة من الدروس الدينية استمعت لها هذا الأسبوع؟",[["y","ساعتين أو أكثر",2],["p","ساعة على الأقل (أقل من ساعتين)",1],["n","أقل من ساعة",0]]]
+];
+/* الدرجات الإضافية: مستقلة تمامًا عن الإجابات الأصلية */
+const BONUS={1:["نعم وكلها في المسجد",2],6:["نعم أكثر من ثلاثة",2],7:["نعم أكثر من ثلاثة",2],8:["نعم أكثر من ثلاثة",2],9:["نعم أكثر من ثلاثة",2],
+10:["نعم ٢٠٠ مرة",2],11:["نعم ٢٠٠ مرة",2],12:["نعم ٢٠٠ مرة",2],13:["نعم أكثر من صفحة",2],17:["نعم أكثر من مرة",3]};
+
+/* ---------- أرقام وتواريخ (UTC لتفادي أخطاء المنطقة الزمنية) ---------- */
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const num=n=>ar(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
+const dec=n=>{const [a,b]=String(Math.round(n*100)/100).split(".");return num(a)+(b?"٫"+ar(b):"")};
+const pts=n=>n===1?"نقطة واحدة":n===2?"نقطتان":num(n)+(n%100>=3&&n%100<=10?" نقاط":" نقطة");
+const r2=x=>Math.round(x*100)/100;
+const pct=(a,b)=>b?r2(a*100/b):0;
+const pctS=(a,b)=>b?dec(pct(a,b))+"٪":"—";
+const pad=n=>String(n).padStart(2,"0");
+const key=(m,d)=>`${YEAR}-${pad(m+1)}-${pad(d)}`;
+const dt=k=>new Date(k+"T00:00:00Z");
+const daysIn=m=>new Date(Date.UTC(YEAR,m+1,0)).getUTCDate();
+const monthKeys=m=>Array.from({length:daysIn(m)},(_,i)=>key(m,i+1));
+const ALL=MONTHS.flatMap((_,m)=>monthKeys(m));
+const VALID=new Set(ALL);
+const isFri=k=>dt(k).getUTCDay()===5;
+const qCount=k=>isFri(k)?18:14;
+const maxOf=k=>isFri(k)?41:29;
+const bMaxOf=k=>isFri(k)?21:18;
+const label=k=>`${WD[dt(k).getUTCDay()]} ${ar(dt(k).getUTCDate())} ${MONTHS[dt(k).getUTCMonth()]} ${ar(YEAR)}`;
+const todayKey=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
+
+/* ---------- التخزين ---------- */
+let records={}, bonus={}, storageOK=true, corrupt=false;
+function warn(t){const w=document.getElementById("warn");w.textContent=t;w.style.display="block"}
+/* ترقية سجلات الإصدار السابق: ١–٤ كما هي، ٥–١٣ تصبح ٦–١٤، ١٤–١٦ تصبح ١٥–١٧. الأسئلة الجديدة تبقى غير مُجابة */
+function migrate(old){
+  if(!old||typeof old!=="object"||Array.isArray(old))throw new Error("bad");
+  const out={};
+  for(const [k,day] of Object.entries(old)){
+    if(!VALID.has(k)||!day||typeof day!=="object")throw new Error("bad date");
+    const c={};
+    for(const [q,v] of Object.entries(day)){
+      const i=Number(q);
+      if(!Number.isInteger(i)||i<1||i>(isFri(k)?16:13))throw new Error("bad question");
+      c[i<=4?i:i+1]=v;
+    }
+    out[k]=c;
+  }
+  return out;
+}
+function clean(obj,ok){ // يتحقق من السجلات ويرفض أي قيمة غير معروفة
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))throw new Error("bad");
+  const out={};
+  for(const [k,day] of Object.entries(obj)){
+    if(!VALID.has(k)||!day||typeof day!=="object")throw new Error("bad date");
+    const c={};
+    for(const [q,v] of Object.entries(day)){
+      const i=Number(q);
+      if(!Number.isInteger(i)||i<1||i>qCount(k)||!ok(i,v))throw new Error("bad answer");
+      c[i]=v;
+    }
+    if(Object.keys(c).length)out[k]=c;
+  }
+  return out;
+}
+const okAnswer=(i,v)=>QUESTIONS[i-1][1].some(o=>o[0]===v);
+const okBonus=(i,v)=>!!BONUS[i]&&v===true;
+function load(){
+  let raw=null,old=null;
+  try{raw=localStorage.getItem(KEY);if(raw===null)old=localStorage.getItem(OLD_KEY)}catch(e){storageOK=false}
+  try{
+    if(raw!==null){const o=JSON.parse(raw);const r=clean(o.records,okAnswer);bonus=clean(o.bonus,okBonus);records=r;corrupt=false}
+    else if(old!==null){records=clean(migrate(JSON.parse(old).records),okAnswer);bonus={};corrupt=false;
+      localStorage.setItem(KEY,payload());mirror(payload())} // يبقى الأصل القديم محفوظًا دون تغيير
+    else if(storageOK){records={};bonus={};corrupt=false}
+  }catch(e){corrupt=true;warn("تعذّرت قراءة البيانات المحفوظة أو ترقيتها. لن يُكتب فوقها؛ استورد نسخة احتياطية لاستعادتها.")}
+  if(!storageOK)warn("هذا المتصفح لا يسمح بالحفظ الدائم هنا: ستضيع الإجابات عند الإغلاق. افتح الملف في متصفح آخر أو صدّر نسخة احتياطية.");
+}
+const payload=()=>JSON.stringify({version:2,records,bonus});
+/* نسخة ثانية تلقائية في IndexedDB */
+function idb(mode,fn){
+  return new Promise((res,rej)=>{
+    const o=indexedDB.open("ibadat2027",1);
+    o.onupgradeneeded=()=>o.result.createObjectStore("data");
+    o.onerror=()=>rej(o.error);
+    o.onsuccess=()=>{const db=o.result,tx=db.transaction("data",mode),q=fn(tx.objectStore("data"));
+      tx.oncomplete=()=>{db.close();res(q.result)};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error)}};
+  });
+}
+const mirror=text=>idb("readwrite",st=>st.put(text,"main")).catch(()=>{});
+async function recover(){ // يُستخدم فقط إذا كان التخزين الأساسي فارغًا
+  try{
+    if(localStorage.getItem(KEY)!==null||localStorage.getItem(OLD_KEY)!==null)return;
+    const text=await idb("readonly",st=>st.get("main"));
+    if(!text)return;
+    const o=JSON.parse(text),r=clean(o.records,okAnswer),b=clean(o.bonus,okBonus);
+    records=r;bonus=b;localStorage.setItem(KEY,payload());
+  }catch(e){}
+}
+function save(){
+  if(corrupt){toast("لم يُحفظ: البيانات القديمة تالفة",true);return false}
+  try{const text=payload();localStorage.setItem(KEY,text);mirror(text);toast("✓ تم الحفظ");return true}
+  catch(e){warn("فشل الحفظ. صدّر نسخة احتياطية الآن.");toast("لم يتم الحفظ",true);return false}
+}
+let toastT;
+function toast(t,err){const e=document.getElementById("toast");e.textContent=t;e.className="show"+(err?" err":"");clearTimeout(toastT);toastT=setTimeout(()=>e.className="",1600)}
+function setBonus(k,q,on){
+  if(!VALID.has(k)||q>qCount(k)||!BONUS[q])return;
+  if(storageOK&&!corrupt)load();
+  if(on)(bonus[k]||(bonus[k]={}))[q]=true;
+  else if(bonus[k]){delete bonus[k][q];if(!Object.keys(bonus[k]).length)delete bonus[k]}
+  save();
+}
+function setAnswer(k,q,v){
+  if(!VALID.has(k)||q<1||q>qCount(k))return;
+  if(storageOK&&!corrupt)load(); // دمج ما حُفظ في نافذة أخرى
+  (records[k]||(records[k]={}))[q]=v;
+  save();
+}
+
+/* ---------- الحساب ---------- */
+function dayStat(k){
+  const r=records[k]||{},x=bonus[k]||{};let score=0,n=0,b=0,bn=0;
+  for(let q=1;q<=qCount(k);q++){
+    const o=QUESTIONS[q-1][1].find(o=>o[0]===r[q]);
+    if(o){score+=o[2];n++}
+    if(BONUS[q]&&x[q]){b+=BONUS[q][1];bn++}
+  }
+  const state=n===qCount(k)?"full":n||bn?"part":"none"; // الاكتمال يعتمد على الإجابات الأصلية وحدها
+  return {k,score,n,b,state,max:maxOf(k),bmax:bMaxOf(k),has:!!(n||bn),fri:isFri(k)};
+}
+function stats(keys){
+  const s={days:keys.length,total:0,max:0,b:0,bmax:0,full:0,part:0,fullScore:0,fullMax:0,fri:0,fris:0};
+  for(const k of keys){
+    const d=dayStat(k);s.total+=d.score;s.max+=d.max;s.b+=d.b;s.bmax+=d.bmax;if(d.fri)s.fris++;
+    if(d.state==="full"){s.full++;s.fullScore+=d.score;s.fullMax+=d.max;if(d.fri)s.fri++}
+    else if(d.state==="part")s.part++;
+  }
+  s.incomplete=s.days-s.full;s.none=s.days-s.full-s.part;
+  s.avg=s.full?s.fullScore/s.full:0;s.combined=s.total+s.b;
+  return s;
+}
+function weeks(keys){ // الأسبوع من السبت إلى الجمعة
+  const w=[];
+  keys.forEach((k,i)=>{if(i===0||dt(k).getUTCDay()===6)w.push([]);w[w.length-1].push(k)});
+  return w;
+}
+
+/* ---------- الرسوم البيانية (SVG بدون مكتبات) ---------- */
+let charts=[];
+function chartBox(title,fn){const id="c"+charts.length;charts.push({id,fn});return `<div class="card"><h3>${title}</h3><div id="${id}"></div></div>`}
+function drawCharts(){charts.forEach(c=>{const el=document.getElementById(c.id);if(el)el.innerHTML=c.fn(Math.max(280,el.clientWidth||600))})}
+/* المحور الأفقي من اليمين إلى اليسار */
+function xy(W,values,max,{type="bar",labels,colors,every=1,tips,values_label=false,extra,extraTips}){
+  const H=210,L=8,R=38,T=16,B=26,w=W-L-R,h=H-T-B,n=values.length,step=w/n;
+  const X=i=>L+w-step*(i+.5), Y=v=>T+h-h*v/(max||1);
+  const two=extra&&type==="bar", bw=step*(two?.4:.76), GOLD="#c79a1e";
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5dfcf"/><text x="${W-4}" y="${Y(v)+4}" text-anchor="end">${num(Math.round(v))}</text>`}
+  if(type==="line"){
+    let d="",pen=false;
+    values.forEach((v,i)=>{if(v===null){pen=false;return}d+=(pen?"L":"M")+X(i)+" "+Y(v);pen=true});
+    s+=`<path d="${d}" fill="none" stroke="#0f766e" stroke-width="2"/>`;
+    if(extra){d="";pen=false;extra.forEach((v,i)=>{if(v===null){pen=false;return}d+=(pen?"L":"M")+X(i)+" "+Y(v);pen=true});
+      s+=`<path d="${d}" fill="none" stroke="${GOLD}" stroke-width="2" stroke-dasharray="5 3"/>`}
+  }
+  values.forEach((v,i)=>{
+    if(v!==null){
+      const c=colors?colors[i]:"#0f766e",t=`<title>${tips?tips[i]:labels[i]+": "+dec(v)}</title>`;
+      if(type==="bar")s+=`<rect x="${two?X(i):X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Math.max(v===0?1.5:0,T+h-Y(v))}" fill="${c}">${t}</rect>`;
+      else s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${n>60?1.6:3.2}" fill="${c}">${t}</circle>`;
+      if(values_label&&step>(two?44:26))s+=`<text x="${two?X(i)+bw/2:X(i)}" y="${Y(v)-4}" text-anchor="middle">${num(Math.round(v))}</text>`;
+    }
+    if(extra&&extra[i]!==null){
+      const u=extra[i],t=`<title>${extraTips?extraTips[i]:"الإضافية: "+dec(u)}</title>`;
+      if(two){s+=`<rect x="${X(i)-bw}" y="${Y(u)}" width="${bw}" height="${T+h-Y(u)}" fill="${GOLD}">${t}</rect>`;
+        if(values_label&&step>44&&u)s+=`<text x="${X(i)-bw/2}" y="${Y(u)-4}" text-anchor="middle">${num(Math.round(u))}</text>`}
+      else s+=`<rect x="${X(i)-(n>60?1.4:3)}" y="${Y(u)-(n>60?1.4:3)}" width="${n>60?2.8:6}" height="${n>60?2.8:6}" fill="${GOLD}">${t}</rect>`;
+    }
+    if(i%every===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return s+"</svg>"+(extra?`<div class="legend"><span><i style="background:#0f766e"></i>الأصلية</span><span><i style="background:#c79a1e"></i>الإضافية</span></div>`:"");
+}
+function split(s){
+  const parts=[["مكتملة",s.full,"#2e7d4f"],["جزئية",s.part,"#f4b942"],["لم تبدأ",s.none,"#c4c4c0"]];
+  return `<div style="display:flex;height:28px;border-radius:8px;overflow:hidden">${parts.map(p=>`<div style="width:${p[1]*100/s.days}%;background:${p[2]}" title="${p[0]}: ${ar(p[1])}"></div>`).join("")}</div>
+  <div class="legend">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}: ${ar(p[1])} (${pctS(p[1],s.days)})</span>`).join("")}</div>
+  <p class="note">غير المكتملة = الجزئية + التي لم تبدأ = ${ar(s.incomplete)}</p>`;
+}
+const colorOf=d=>d.state==="part"?"#d68a0c":pct(d.score,d.max)>=80?"#2e7d4f":"#0f766e";
+
+/* ---------- الواجهة ---------- */
+let view={tab:"home",day:null};
+const $=id=>document.getElementById(id);
+const kpi=(v,t)=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`;
+const kpib=(v,t)=>`<div class="kpi b"><b>${v}</b><span>${t}</span></div>`;
+const groups=s=>`<h3>الدرجات الأصلية</h3><div class="kpis">${kpi(num(s.total),"مجموع الدرجات الأصلية المحققة")}${kpi(num(s.max),"الدرجة القصوى الأصلية")}${kpi(pctS(s.total,s.max),"نسبة الإنجاز الأصلية")}</div>
+<h3>الدرجات الإضافية</h3><div class="kpis">${kpib(num(s.b),"مجموع الدرجات الإضافية")}${kpib(num(s.bmax),"الحد الأقصى للإضافية")}${kpib(pctS(s.b,s.bmax),"نسبة إنجاز الإضافية")}${kpib(num(s.combined),"إجمالي النقاط مع الإضافية (للعلم فقط)")}</div><h3>المتابعة</h3>`;
+const bar=p=>`<div class="bar"><i class="${p>=80?"good":""}" style="width:${p}%"></i></div>`;
+
+function renderNav(){
+  const tabs=[["home","لوحة التحكم الرئيسية"],...MONTHS.map((m,i)=>[i,m]),["year","التقرير السنوي"]];
+  $("nav").innerHTML=tabs.map(([id,t])=>`<button data-tab="${id}" class="${view.tab===id?"on":""}">${t}</button>`).join("");
+  const on=$("nav").querySelector(".on");
+  if(on){const a=on.getBoundingClientRect(),b=$("nav").getBoundingClientRect();$("nav").scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)}
+}
+function render(){
+  charts=[];renderNav();
+  $("main").innerHTML=view.tab==="home"?home():view.tab==="year"?annual():view.day?dayView(view.day):month(view.tab);
+  drawCharts();
+}
+function go(tab,day=null){
+  const replace=view.day&&day; // التنقل بين الأيام لا يكدّس السجل
+  view={tab,day};history[replace?"replaceState":"pushState"](view,"");render();window.scrollTo(0,0)}
+const openDay=k=>go(dt(k).getUTCMonth(),k);
+
+function home(){
+  const s=stats(ALL), t=todayKey(), k=VALID.has(t)?t:ALL[0], d=dayStat(k);
+  return `<div class="card">
+   <h3>${VALID.has(t)?"سجل اليوم":"يبدأ السجل من أول يناير ٢٠٢٧"}</h3>
+   <p>${label(k)} — الأصلية: ${ar(d.score)} / ${ar(d.max)} — الإضافية: ${pts(d.b)} (أُجيب عن ${ar(d.n)} من ${ar(qCount(k))})</p>
+   <button class="primary" data-day="${k}">فتح استبيان ${VALID.has(t)?"اليوم":"هذا التاريخ"}</button></div>
+  <h2>الأداء السنوي</h2>
+  ${groups(s)}<div class="kpis">${kpi(pctS(s.fullScore,s.fullMax),"أداء الأيام المكتملة")}${kpi(ar(s.full)+" / "+ar(365),"أيام مكتملة")}</div>
+  <div class="card">${bar(pct(s.total,s.max))}</div>
+  <div class="mcards">${MONTHS.map((n,m)=>{const x=stats(monthKeys(m));return `<button data-tab="${m}"><b>${n}</b><br>الأصلية: ${num(x.total)} / ${num(x.max)} — ${pctS(x.total,x.max)}${bar(pct(x.total,x.max))}الإضافية: ${num(x.b)} / ${num(x.bmax)}<br><small>أيام مكتملة: ${ar(x.full)} من ${ar(x.days)}</small></button>`}).join("")}</div>
+  <h2>النسخ الاحتياطي</h2>
+  <div class="card"><p>تُحفظ السجلات تلقائيًا <b>داخل هذا المتصفح على هذا الجهاز فقط</b>، ولا تُرسل إلى أي خادم. قد تُفقد عند مسح بيانات المتصفح أو تغيير الجهاز أو المتصفح. صدّر نسخة احتياطية أسبوعيًا واحفظها في مكان منفصل.</p>
+  <div class="row"><button class="primary" data-act="export">تصدير نسخة احتياطية (JSON)</button><button data-act="import">استيراد نسخة احتياطية</button><button class="danger" data-act="wipe">حذف كل السجلات</button></div>
+  <p class="note">آخر تصدير: ${lastBackup()} — يُحفظ الملف في مجلد «التنزيلات / Downloads» على الهاتف.</p>
+  ${installEvent?'<p><button class="primary" data-act="install">تثبيت التطبيق على الهاتف</button></p>':""}
+  <p class="note">الإصدار ${ar(APP_VERSION)}</p></div>
+  <div class="card"><h2 style="margin-top:0">دليل الاستخدام</h2>
+  <ol>
+   <li>اختر الشهر من الشريط العلوي، ثم اضغط على التاريخ في التقويم.</li>
+   <li>اختر إجابة لكل سؤال. تُحفظ فورًا وتتغير الدرجة تلقائيًا، ويمكنك تعديلها في أي وقت.</li>
+   <li>السؤال غير المُجاب ليس «لا». اليوم المكتمل هو ما أُجيب فيه عن ١٤ سؤالًا، أو ١٨ يوم الجمعة.</li>
+   <li><b>الدرجات الإضافية</b> مربعات اختيار مستقلة: لا تغيّر الإجابة الأصلية ولا درجتها ولا نسبتها.</li>
+   <li>أسئلة الجمعة (١٥–١٨) تخص الأسبوع كله وتُضاف درجتها إلى يوم الجمعة.</li>
+   <li><b>نسبة الإنجاز</b> = الدرجات المحققة ÷ الدرجة القصوى الكاملة للفترة. <b>أداء الأيام المكتملة</b> ومتوسط الدرجات يُحسبان من الأيام المكتملة وحدها. المجموع يشمل أيضًا درجات الأيام الجزئية.</li>
+   <li>للطباعة أو الحفظ PDF: افتح تقرير شهر أو التقرير السنوي واضغط «طباعة».</li>
+  </ol>
+  <h3>النسخ الاحتياطي والاستعادة</h3>
+  <ol>
+   <li>اضغط «تصدير نسخة احتياطية» واحفظ ملف JSON خارج الجهاز أيضًا (بريدك أو تخزين سحابي خاص).</li>
+   <li>للاستعادة: افتح التطبيق، اضغط «استيراد نسخة احتياطية»، اختر الملف ثم أكّد. <b>الاستيراد يستبدل كل السجلات الحالية</b>.</li>
+   <li>ملف CSV للاطلاع في برامج الجداول فقط، ولا يصلح للاستعادة.</li>
+   <li>مسح بيانات Chrome أو «بيانات الموقع» يحذف السجلات، حتى مع التخزين الدائم. صدّر نسخة احتياطية قبل أي تنظيف أو إعادة ضبط أو تغيير للهاتف.</li>
+  </ol></div>`;
+}
+
+function calendar(m){
+  const keys=monthKeys(m), lead=(dt(keys[0]).getUTCDay()+1)%7, t=todayKey();
+  return `<div class="card"><h3>تقويم ${MONTHS[m]}</h3><div class="cal">
+  ${["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"].map(x=>`<div>${x}</div>`).join("")}
+  ${"<div></div>".repeat(lead)}
+  ${keys.map(k=>{const d=dayStat(k),name={none:"لم يبدأ",part:"جزئي",full:"مكتمل"}[d.state];
+    return `<button class="day ${d.state} ${d.fri?"fri":""} ${k===t?"today":""}" data-day="${k}" aria-label="${label(k)}، ${name}"><b>${ar(dt(k).getUTCDate())}</b><small>${d.n?ar(d.score)+"/"+ar(d.max):"—"}</small><small>${d.b?"+"+ar(d.b):""}</small><small>${d.fri?"★ جمعة":""}</small></button>`}).join("")}
+  </div><div class="legend"><span><i style="background:var(--green)"></i>مكتمل</span><span><i style="background:#f4b942"></i>جزئي</span><span><i style="background:var(--grey)"></i>لم يبدأ</span><span><i style="border:3px solid var(--gold)"></i>★ الجمعة</span></div></div>`;
+}
+
+function month(m){
+  const keys=monthKeys(m), s=stats(keys), ds=keys.map(dayStat), ws=weeks(keys);
+  const labels=keys.map(k=>ar(dt(k).getUTCDate()));
+  const colors=ds.map(colorOf);
+  const every=W=>W<500?5:W<800?2:1;
+  return `<h2>${MONTHS[m]} ${ar(YEAR)}</h2>
+  <div class="row noprint" style="margin-bottom:10px"><button data-act="print">طباعة التقرير الشهري</button><button data-act="csv" data-m="${m}">تصدير الشهر (CSV)</button></div>
+  ${groups(s)}
+  <div class="kpis">${kpi(dec(s.avg),"متوسط الدرجات الأصلية اليومية (الأيام المكتملة)")}${kpi(ar(s.full),"عدد الأيام المكتملة")}${kpi(ar(s.incomplete),"عدد الأيام غير المكتملة")}${kpi(ar(s.fri)+" / "+ar(s.fris),"أيام الجمعة المكتملة")}${kpi(num(s.fullScore)+" / "+num(s.fullMax),"درجات الأيام المكتملة الأصلية ("+pctS(s.fullScore,s.fullMax)+")")}</div>
+  ${calendar(m)}
+  <div class="charts">
+  ${chartBox("اتجاه الدرجات اليومية",W=>xy(W,ds.map(d=>d.n?d.score:null),41,{type:"line",labels,colors,every:every(W),extra:ds.map(d=>d.has?d.b:null)}))}
+  ${chartBox("نسبة الإنجاز اليومية ٪",W=>xy(W,ds.map(d=>d.n?pct(d.score,d.max):null),100,{labels,colors,every:every(W),extra:ds.map(d=>d.has?pct(d.b,d.bmax):null)}))}
+  ${chartBox("مقارنة الدرجات الأسبوعية (السبت – الجمعة)",W=>{const x=ws.map(stats);return xy(W,x.map(a=>a.total),215,{extra:x.map(a=>a.b),extraTips:x.map(a=>`الإضافية: ${num(a.b)} من ${num(a.bmax)}`),labels:ws.map(w=>ar(dt(w[0]).getUTCDate())+"–"+ar(dt(w[w.length-1]).getUTCDate())),tips:x.map(a=>`${num(a.total)} من ${num(a.max)} (${ar(a.days)} أيام)`),values_label:true})+`<p class="note">الأسابيع في أول الشهر وآخره قد تكون ناقصة الأيام.</p>`})}
+  ${chartBox("الأيام المكتملة وغير المكتملة",()=>split(s))}
+  </div>
+  <div class="card printonly"><h3>السجل اليومي</h3><table><tr><th>التاريخ</th><th>الحالة</th><th>الأصلية</th><th>النسبة</th><th>الإضافية</th><th>الإجمالي</th></tr>${ds.map(d=>`<tr><td>${label(d.k)}</td><td>${{none:"لم يبدأ",part:"جزئي",full:"مكتمل"}[d.state]}</td><td>${d.n?ar(d.score)+" / "+ar(d.max):"—"}</td><td>${d.n?pctS(d.score,d.max):"—"}</td><td>${d.has?ar(d.b):"—"}</td><td>${d.has?ar(d.score+d.b):"—"}</td></tr>`).join("")}</table></div>`;
+}
+
+function scoreHTML(k){
+  const d=dayStat(k), left=qCount(k)-d.n;
+  return `<strong>الدرجات الأصلية: ${ar(d.score)} / ${ar(d.max)}</strong> — ${pctS(d.score,d.max)}
+  <small>${d.state==="full"?"✓ اليوم مكتمل":"⚠ غير مكتمل — بقي "+ar(left)+" من "+ar(qCount(k))}</small>${bar(pct(d.score,d.max))}
+  <div class="xp">★ الدرجات الإضافية: ${pts(d.b)}</div>`;
+}
+const qClass=v=>!v?"un":v==="n"?"done no":"done";
+function dayView(k){
+  const i=ALL.indexOf(k), r=records[k]||{}, x=bonus[k]||{};
+  return `<div class="row noprint" style="margin-bottom:10px">
+   <button data-tab="${view.tab}" class="primary">العودة إلى التقويم</button>
+   <button data-day="${ALL[i-1]||k}" ${i?"":"disabled"}>→ اليوم السابق</button>
+   <button data-day="${ALL[i+1]||k}" ${i<364?"":"disabled"}>اليوم التالي ←</button>
+   <label>التاريخ: <input type="date" id="pick" class="btn" min="2027-01-01" max="2027-12-31" value="${k}"></label></div>
+  <h2>${label(k)} ${isFri(k)?"★":""}</h2>
+  <div class="score" id="score" aria-live="polite">${scoreHTML(k)}</div>
+  ${QUESTIONS.slice(0,qCount(k)).map(([text,opts],j)=>{const q=j+1;return `${q===15?"<h2>أسئلة الجمعة الأسبوعية</h2>":""}
+   <div class="card q ${qClass(r[q])}" id="q${q}"><span class="num">السؤال ${ORD[j]} (${ar(q)})</span><p>${text}</p>
+   <div class="opts" role="group" aria-label="إجابة السؤال ${ar(q)}">${opts.map(([v,t,p])=>`<button class="opt ${r[q]===v?"on":""} ${p===0?"zero":""}" aria-pressed="${r[q]===v}" data-q="${q}" data-v="${v}"><span>${t}</span><small>${p===0?"صفر":p===1?"درجة":p===2?"درجتان":ar(p)+" درجات"}</small></button>`).join("")}</div>${BONUS[q]?`<div class="bonus"><span>الدرجات الإضافية:</span><label><input type="checkbox" data-bonus="${q}" ${x[q]?"checked":""}><span>${BONUS[q][0]}</span><small>+ ${BONUS[q][1]===2?"درجتان إضافيتان":"٣ درجات إضافية"}</small></label></div>`:""}</div>`}).join("")}
+  <div class="row"><button class="primary" data-tab="${view.tab}">العودة إلى التقويم</button><button class="danger" data-act="clear">مسح إجابات هذا اليوم</button></div>`;
+}
+
+function annual(){
+  const s=stats(ALL), ms=MONTHS.map((_,m)=>stats(monthKeys(m))), ds=ALL.map(dayStat);
+  const short=W=>W<600?MONTHS.map((_,i)=>ar(i+1)):MONTHS;
+  return `<h2>التقرير السنوي ${ar(YEAR)}</h2>
+  <div class="row noprint" style="margin-bottom:10px"><button data-act="print">طباعة التقرير السنوي</button></div>
+  ${groups(s)}
+  <div class="kpis">${kpi(dec(s.avg),"متوسط الدرجات الأصلية اليومية (الأيام المكتملة)")}${kpi(ar(s.full),"عدد الأيام المكتملة")}${kpi(ar(s.fri)+" / "+ar(s.fris),"أيام الجمعة المكتملة")}${kpi(num(s.fullScore)+" / "+num(s.fullMax),"درجات الأيام المكتملة الأصلية ("+pctS(s.fullScore,s.fullMax)+")")}</div>
+  <div class="charts">
+  ${chartBox("مقارنة مجموع الدرجات الشهرية",W=>xy(W,ms.map(x=>x.total),Math.max(...ms.map(x=>x.max)),{extra:ms.map(x=>x.b),extraTips:ms.map((x,i)=>MONTHS[i]+" (الإضافية): "+num(x.b)+" من "+num(x.bmax)),labels:short(W),values_label:true,tips:ms.map((x,i)=>MONTHS[i]+": "+num(x.total)+" من "+num(x.max))}))}
+  ${chartBox("نسبة الإنجاز الشهرية ٪",W=>xy(W,ms.map(x=>pct(x.total,x.max)),100,{extra:ms.map(x=>pct(x.b,x.bmax)),labels:short(W),values_label:true,colors:ms.map(x=>pct(x.total,x.max)>=80?"#2e7d4f":"#0f766e")}))}
+  ${chartBox("اتجاه الأداء الشهري ٪ (الأصلية: الأيام المكتملة، الإضافية: من حد الشهر)",W=>xy(W,ms.map(x=>x.full?pct(x.fullScore,x.fullMax):null),100,{type:"line",labels:short(W),extra:ms.map(x=>x.full||x.b?pct(x.b,x.bmax):null)}))}
+  ${chartBox("اتجاه الدرجات اليومية خلال العام",W=>xy(W,ds.map(d=>d.n?d.score:null),41,{type:"line",extra:ds.map(d=>d.has?d.b:null),extraTips:ds.map(d=>label(d.k)+" (الإضافية): "+ar(d.b)),colors:ds.map(colorOf),labels:ALL.map(k=>dt(k).getUTCDate()===1?ar(dt(k).getUTCMonth()+1):""),tips:ds.map(d=>label(d.k)+": "+ar(d.score))})+`<p class="note">الأرقام أسفل الرسم تدل على الأشهر.</p>`)}
+  ${chartBox("الأيام المكتملة وغير المكتملة",()=>split(s))}
+  </div>
+  <h2>مقارنة الأشهر</h2>
+  <div class="card scroll"><table><thead><tr><th>الشهر</th><th>الأصلية</th><th>أقصاها</th><th>نسبتها</th><th>الإضافية</th><th>أقصاها</th><th>نسبتها</th><th>الإجمالي</th><th>مكتملة</th><th>غير مكتملة</th></tr></thead><tbody>
+  ${[...ms,s].map((x,m)=>{const c=m===12?"th":"td";return "<tr>"+[m===12?"المجموع":MONTHS[m],num(x.total),num(x.max),pctS(x.total,x.max),num(x.b),num(x.bmax),pctS(x.b,x.bmax),num(x.combined),ar(x.full),ar(x.incomplete)].map(v=>`<${c}>${v}</${c}>`).join("")+"</tr>"}).join("")}</tbody></table></div>`;
+}
+
+/* ---------- التصدير والاستيراد ---------- */
+function download(name,text,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+const backupText=()=>JSON.stringify({app:"ibadat2027",version:2,exportedAt:new Date().toISOString(),records,bonus,
+  scores:Object.fromEntries(ALL.filter(k=>records[k]||bonus[k]).map(k=>{const d=dayStat(k);return [k,{original:d.score,originalMax:d.max,bonus:d.b,complete:d.state==="full"}]}))},null,1);
+function csvText(m){
+  const bq=Object.keys(BONUS).map(Number);
+  const head=["التاريخ","اليوم","الحالة","الدرجة الأصلية","القصوى الأصلية","النسبة الأصلية %","الدرجة الإضافية","القصوى الإضافية","الإجمالي مع الإضافية",...QUESTIONS.map((q,i)=>`س${i+1}: ${q[0]}`),...bq.map(q=>`إضافية س${q}: ${BONUS[q][0]}`)];
+  const rows=monthKeys(m).map(k=>{const d=dayStat(k),r=records[k]||{},x=bonus[k]||{};
+    return [k,WD[dt(k).getUTCDay()],{none:"لم يبدأ",part:"جزئي",full:"مكتمل"}[d.state],d.n?d.score:"",d.max,d.n?pct(d.score,d.max):"",d.has?d.b:"",d.bmax,d.has?d.score+d.b:"",
+    ...QUESTIONS.map(([,o],i)=>i>=qCount(k)?"لا ينطبق":(o.find(v=>v[0]===r[i+1])||[,"غير مجاب"])[1]),
+    ...bq.map(q=>q>qCount(k)?"لا ينطبق":x[q]?"محدد":"غير محدد")]});
+  return "\ufeff"+[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+}
+function importText(text){
+  let next,nextB;
+  try{const o=JSON.parse(text);if(o.app!=="ibadat2027"||(o.version!==1&&o.version!==2))throw 0;
+    next=clean(o.version===1?migrate(o.records):o.records,okAnswer);nextB=o.version===1?{}:clean(o.bonus,okBonus)}
+  catch(e){alert("الملف ليس نسخة احتياطية صالحة لهذا التطبيق. لم يتغير شيء.");return false}
+  const days=(a,b)=>ar(new Set([...Object.keys(a),...Object.keys(b)]).size);
+  if(!confirm(`سيتم استبدال السجلات الحالية (${days(records,bonus)} يومًا) بسجلات الملف (${days(next,nextB)} يومًا). هل تريد المتابعة؟`))return false;
+  const prev=records,prevB=bonus,wasCorrupt=corrupt;
+  records=next;bonus=nextB;corrupt=false;
+  if(!save()){records=prev;bonus=prevB;corrupt=wasCorrupt;return false}
+  $("warn").style.display="none";render();return true;
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const ds=b.dataset;
+  if(ds.q){
+    const k=view.day,q=+ds.q;setAnswer(k,q,ds.v);
+    const card=$("q"+q);card.className="card q "+qClass(ds.v);
+    card.querySelectorAll(".opt").forEach(o=>{const on=o.dataset.v===ds.v;o.classList.toggle("on",on);o.setAttribute("aria-pressed",on)});
+    $("score").innerHTML=scoreHTML(k);
+  }else if(ds.day)openDay(ds.day);
+  else if(ds.tab!==undefined)go(isNaN(ds.tab)?ds.tab:+ds.tab);
+  else if(ds.act==="export"){
+    const n=new Date(),name=`ibadat2027-backup-${todayKey()}_${pad(n.getHours())}${pad(n.getMinutes())}.json`;
+    download(name,backupText(),"application/json");
+    try{localStorage.setItem(KEY+".lastBackup",todayKey())}catch(x){}
+    render();toast("بدأ تنزيل النسخة إلى مجلد التنزيلات");
+  }
+  else if(ds.act==="install"){if(installEvent){installEvent.prompt();installEvent=null;render()}}
+  else if(ds.act==="update"){updating=true;if(reg&&reg.waiting)reg.waiting.postMessage("SKIP_WAITING")}
+  else if(ds.act==="later")$("update").style.display="none";
+  else if(ds.act==="import")$("file").click();
+  else if(ds.act==="csv")download(`ibadat-2027-${pad(+ds.m+1)}.csv`,csvText(+ds.m),"text/csv;charset=utf-8");
+  else if(ds.act==="print")window.print();
+  else if(ds.act==="clear"){
+    if((records[view.day]||bonus[view.day])&&confirm("هل تريد حذف جميع إجابات "+label(view.day)+"؟")){load();delete records[view.day];delete bonus[view.day];save();render()}
+  }else if(ds.act==="wipe"){
+    if(confirm("سيتم حذف كل سجلات العام نهائيًا. هل صدّرت نسخة احتياطية؟ اضغط موافق للمتابعة.")&&confirm("تأكيد أخير: حذف كل السجلات؟")){records={};bonus={};corrupt=false;if(save()){try{localStorage.removeItem(OLD_KEY)}catch(e){}}$("warn").style.display="none";render()}
+  }
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.bonus){const q=+e.target.dataset.bonus,on=e.target.checked;setBonus(view.day,q,on);$("score").innerHTML=scoreHTML(view.day)}
+  if(e.target.id==="pick"){VALID.has(e.target.value)?openDay(e.target.value):(e.target.value=view.day)}
+  if(e.target.id==="file"){const f=e.target.files[0];if(f)f.text().then(importText);e.target.value=""}
+});
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){load();render()}});
+let lastW=innerWidth,rt;
+window.addEventListener("resize",()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rt);rt=setTimeout(drawCharts,150)});
+const APP_VERSION="3.0";
+let installEvent=null,reg=null,updating=false;
+const lastBackup=()=>{try{const k=localStorage.getItem(KEY+".lastBackup");return k?ar(k.split("-").reverse().join("/")):"لم يتم بعد"}catch(e){return "—"}};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;if(view.tab==="home")render()});
+window.addEventListener("appinstalled",()=>{installEvent=null;if(view.tab==="home")render()});
+window.addEventListener("popstate",e=>{view=e.state||{tab:"home",day:null};render()});
+(async()=>{
+  load();
+  await Promise.race([recover(),new Promise(r=>setTimeout(r,1500))]);
+  history.replaceState(view,"");render();
+  if(!corrupt&&(Object.keys(records).length||Object.keys(bonus).length))mirror(payload());
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+})();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller)$("update").style.display="block"};
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(updating)location.reload()});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
+    reg=r;offer();
+    r.addEventListener("updatefound",()=>{const w=r.installing;w.addEventListener("statechange",()=>{if(w.state==="installed")offer()})});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>warn("تعذّر تفعيل العمل دون اتصال."));
+}
+</script>
+</body>
+</html>
